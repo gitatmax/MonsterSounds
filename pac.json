@@ -1,0 +1,8 @@
+{
+  "tool": "repo",
+  "name": "MonsterSounds",
+  "slug": "monstersounds",
+  "version": "1.4.0",
+  "changelog": "Every monster has a Sound setting in the config: pick any audio file from the sounds folder for it, or leave it on Default. New Radar sound choice: the monster pings whether or not it is moving, and pings faster the closer it is.",
+  "dll": "dist/MonsterSounds/MonsterSounds.dll"
+}

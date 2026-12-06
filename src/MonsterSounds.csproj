@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>MonsterSounds</AssemblyName>
+    <Product>MonsterSounds</Product>
+    <Version>1.4.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>MonsterSounds</RootNamespace>
+    <!-- Pull BepInEx packages straight from the BepInEx feed so a plain
+         `dotnet build` works with no manual DLL copying. -->
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json
+    </RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.*" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.21" IncludeAssets="compile" PrivateAssets="all" />
+    <!-- Already-publicized, stripped R.E.P.O. game assemblies. This is what
+         lets the mod reference EnemyParent / Enemy without owning a copy of
+         the game's DLLs. -->
+    <PackageReference Include="R.E.P.O.GameLibs.Steam" Version="*-*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- sounds/monsters.txt is the single source for the default rules: it's
+       shipped next to the DLL and also embedded so the mod can recreate it
+       if a player deletes theirs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="sounds/monsters.txt" LogicalName="monsters.txt" />
+  </ItemGroup>
+
+  <!-- After building, stage a ready-to-copy plugin folder at the repo root:
+       <repo>/dist/MonsterSounds/MonsterSounds.dll
+       <repo>/dist/MonsterSounds/sounds/...
+       Copy that whole folder into R.E.P.O./BepInEx/plugins/. -->
+  <PropertyGroup>
+    <PluginStageDir>$(MSBuildProjectDirectory)/../dist/$(AssemblyName)</PluginStageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SoundFiles Include="$(MSBuildProjectDirectory)/sounds/**/*" />
+  </ItemGroup>
+
+  <Target Name="StagePlugin" AfterTargets="Build">
+    <RemoveDir Directories="$(PluginStageDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginStageDir)" />
+    <Copy SourceFiles="@(SoundFiles)"
+          DestinationFiles="@(SoundFiles-&gt;'$(PluginStageDir)/sounds/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="Staged plugin -&gt; $(PluginStageDir)" />
+  </Target>
+
+</Project>

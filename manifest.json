@@ -1,0 +1,9 @@
+{
+  "name": "MonsterSounds",
+  "version_number": "1.4.0",
+  "website_url": "https://github.com/gitatmax/MonsterSounds",
+  "description": "Plays your own audio files (mp3/wav/ogg) from any monster as it walks, matched by name in a simple config file.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2100"
+  ]
+}
